@@ -1,13 +1,9 @@
-
-
-
 package com.lpu.studentmanagement.service;
 
 import com.lpu.studentmanagement.entity.Student;
 import com.lpu.studentmanagement.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,7 +27,6 @@ public class StudentService {
         return studentRepository.findByRollNo(rollNo);
     }
 
-    @Transactional
     public boolean addStudent(Student student) {
         try {
             if (studentRepository.existsByRollNo(student.getRollNo())) {
@@ -45,7 +40,6 @@ public class StudentService {
         }
     }
 
-    @Transactional
     public boolean updateStudentMarks(int rollNo, int marks) {
         try {
             Student student = studentRepository.findByRollNo(rollNo);
@@ -61,26 +55,15 @@ public class StudentService {
         }
     }
 
-    @Transactional
     public boolean deleteStudent(int rollNo) {
-        System.out.println("=== SERVICE: DELETE STUDENT ===");
-        System.out.println("Roll No to delete: " + rollNo);
-
         try {
             Student student = studentRepository.findByRollNo(rollNo);
             if (student != null) {
-                System.out.println("Found student: " + student.getName() + " (ID: " + student.getId() + ")");
-
-                // Delete the student
                 studentRepository.delete(student);
-                System.out.println("Student deleted successfully");
-
                 return true;
             }
-            System.out.println("Student not found!");
             return false;
         } catch (Exception e) {
-            System.out.println("Exception in deleteStudent: " + e.getMessage());
             e.printStackTrace();
             return false;
         }
