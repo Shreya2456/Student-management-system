@@ -55,6 +55,47 @@ public class StudentService {
         }
     }
 
+    // ADD THIS METHOD FOR UPDATING ALL STUDENT DETAILS
+    public boolean updateStudentDetails(int rollNo, Student updatedStudent) {
+        try {
+            Student existingStudent = studentRepository.findByRollNo(rollNo);
+            if (existingStudent != null) {
+                // Update all fields except rollNo (which should remain the same)
+                existingStudent.setName(updatedStudent.getName());
+                existingStudent.setAge(updatedStudent.getAge());
+                existingStudent.setEmail(updatedStudent.getEmail());
+                existingStudent.setCourse(updatedStudent.getCourse());
+                existingStudent.setMarks(updatedStudent.getMarks());
+                studentRepository.save(existingStudent);
+                return true;
+            }
+            return false;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // ALTERNATIVE METHOD IF YOU WANT TO UPDATE SPECIFIC FIELDS
+    public boolean updateStudentDetails(int rollNo, String name, int age, String email, String course, int marks) {
+        try {
+            Student student = studentRepository.findByRollNo(rollNo);
+            if (student != null) {
+                student.setName(name);
+                student.setAge(age);
+                student.setEmail(email);
+                student.setCourse(course);
+                student.setMarks(marks);
+                studentRepository.save(student);
+                return true;
+            }
+            return false;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public boolean deleteStudent(int rollNo) {
         try {
             Student student = studentRepository.findByRollNo(rollNo);
