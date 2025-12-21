@@ -13,6 +13,7 @@
             --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
             --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --edit-gradient: linear-gradient(135deg, #9d50bb 0%, #6e48aa 100%);
             --light-bg: #f8f9fa;
             --light-surface: #ffffff;
             --light-text: #333333;
@@ -30,6 +31,7 @@
             --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
             --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --edit-gradient: linear-gradient(135deg, #9d50bb 0%, #6e48aa 100%);
             --dark-bg: #0f172a;
             --dark-surface: #1e293b;
             --dark-surface-light: #2d3748;
@@ -434,6 +436,7 @@
             display: flex;
             gap: 10px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .table-premium .action-btn {
@@ -448,6 +451,7 @@
             color: white;
             font-size: 1rem;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
         }
 
         .table-premium .action-btn:hover {
@@ -457,6 +461,10 @@
 
         .table-premium .action-btn-update {
             background: var(--success-gradient);
+        }
+
+        .table-premium .action-btn-edit {
+            background: var(--edit-gradient);
         }
 
         .table-premium .action-btn-id {
@@ -948,6 +956,105 @@
         [data-theme="dark"] .table-premium tbody tr td a {
             color: #f8fafc !important;
         }
+
+        /* Enhanced Edit Form Modal */
+        .edit-form-modal .modal-content {
+            background: var(--light-surface);
+            border-radius: 20px;
+            border: 1px solid var(--light-border);
+            overflow: hidden;
+        }
+
+        [data-theme="dark"] .edit-form-modal .modal-content {
+            background: var(--dark-surface);
+            border: 1px solid var(--dark-border);
+        }
+
+        .edit-form-header {
+            background: var(--edit-gradient);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .edit-form-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .edit-form-body {
+            padding: 30px;
+        }
+
+        .edit-form-footer {
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.02);
+            border-top: 1px solid var(--light-border);
+            text-align: center;
+        }
+
+        [data-theme="dark"] .edit-form-footer {
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid var(--dark-border);
+        }
+
+        /* Better alignment for action buttons */
+        .table-actions-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .table-secondary-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .inline-update-form {
+            margin-top: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid var(--light-border);
+            animation: slideInDown 0.3s ease;
+        }
+
+        [data-theme="dark"] .inline-update-form {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--dark-border);
+        }
+
+        .inline-update-form form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .inline-update-form input {
+            flex: 1;
+            min-width: 150px;
+            padding: 8px 12px;
+            border: 2px solid var(--light-border);
+            border-radius: 8px;
+            background: var(--light-surface);
+            color: var(--light-text);
+        }
+
+        [data-theme="dark"] .inline-update-form input {
+            background: var(--dark-surface);
+            border-color: var(--dark-border);
+            color: var(--dark-text);
+        }
     </style>
 </head>
 <body>
@@ -1148,27 +1255,57 @@
                                 <span th:if="${student.marks < 40}" class="badge-premium" style="background: var(--secondary-gradient);">FAIL</span>
                             </td>
                             <td>
-                                <div class="action-buttons">
-                                    <form th:action="@{/update-marks}" method="post" class="d-inline">
+                                <!-- Edit and ID Card buttons in first row -->
+                                <div class="table-actions-row">
+                                    <button class="action-btn action-btn-edit"
+                                            onclick="showEditModal('${student.rollNo}', '${student.name}', 
+                                                                   '${student.age}', '${student.email}', 
+                                                                   '${student.course}', '${student.marks}')"
+                                            title="Edit Details">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    
+                                    <a th:href="@{/id-card/{rollNo}(rollNo=${student.rollNo})}"
+                                       class="action-btn action-btn-id"
+                                       title="View ID Card">
+                                        <i class="fas fa-id-card"></i>
+                                    </a>
+                                </div>
+                                
+                                <!-- Delete button in second row -->
+                                <div class="table-secondary-actions">
+                                    <button class="action-btn action-btn-delete"
+                                            onclick="showDeleteModal('${student.rollNo}', '${student.name}')"
+                                            title="Delete Student">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    
+                                    <!-- Quick Update Marks Form -->
+                                    <button class="action-btn action-btn-update" 
+                                            onclick="toggleQuickUpdate('${student.rollNo}', '${student.marks}')"
+                                            title="Quick Update Marks">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Quick Update Marks Form (Inline) -->
+                                <div id="quickUpdateForm-${student.rollNo}" class="inline-update-form" style="display: none;">
+                                    <form th:action="@{/update-marks}" method="post" onsubmit="return validateQuickUpdate(this)">
                                         <input type="hidden" name="rollNo" th:value="${student.rollNo}">
-                                        <div class="input-group" style="width: 140px;">
+                                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                                             <input type="number" name="marks" th:value="${student.marks}"
-                                                   class="form-control" min="0" max="100" required style="border-radius: 10px 0 0 10px;">
-                                            <button type="submit" class="btn action-btn action-btn-update">
-                                                <i class="fas fa-sync-alt"></i>
+                                                   class="form-control" min="0" max="100" required 
+                                                   placeholder="Enter new marks" style="flex: 1; min-width: 150px;">
+                                            <button type="submit" class="action-btn action-btn-update" title="Save">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                            <button type="button" class="action-btn action-btn-delete" 
+                                                    onclick="toggleQuickUpdate('${student.rollNo}', '${student.marks}')"
+                                                    title="Cancel">
+                                                <i class="fas fa-times"></i>
                                             </button>
                                         </div>
                                     </form>
-                                    
-                                    <a th:href="@{/id-card/{rollNo}(rollNo=${student.rollNo})}"
-                                       class="action-btn action-btn-id">
-                                        <i class="fas fa-id-card"></i>
-                                    </a>
-                                    
-                                    <button class="action-btn action-btn-delete"
-                                            onclick="showDeleteModal('${student.rollNo}', '${student.name}')">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -1264,6 +1401,81 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Edit Modal -->
+<div class="modal fade edit-form-modal" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="edit-form-header">
+                <div class="text-center text-white">
+                    <div class="stat-icon-premium mx-auto mb-3" style="background: rgba(255,255,255,0.2); width: 70px; height: 70px;">
+                        <i class="fas fa-user-edit"></i>
+                    </div>
+                    <h3 class="mb-2">Edit Student Details</h3>
+                    <p class="mb-0 opacity-75" id="editStudentInfo">Update student information</p>
+                </div>
+            </div>
+            
+            <div class="edit-form-body">
+                <form id="editForm" method="post" action="/update-details" onsubmit="return validateEditForm()">
+                    <input type="hidden" name="rollNo" id="editRollNo">
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="form-input-group">
+                                <input type="text" name="name" id="editName" required>
+                                <label for="editName"><i class="fas fa-user me-2"></i>Full Name</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-input-group">
+                                <input type="email" name="email" id="editEmail" required>
+                                <label for="editEmail"><i class="fas fa-envelope me-2"></i>Email Address</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-input-group">
+                                <input type="number" name="age" id="editAge" required min="15" max="60">
+                                <label for="editAge"><i class="fas fa-birthday-cake me-2"></i>Age</label>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="form-input-group">
+                                <input type="text" name="course" id="editCourse" required>
+                                <label for="editCourse"><i class="fas fa-book me-2"></i>Course</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-input-group">
+                                <input type="number" name="marks" id="editMarks" required min="0" max="100">
+                                <label for="editMarks"><i class="fas fa-percentage me-2"></i>Marks</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-input-group">
+                                <input type="number" name="rollNo" id="editRollNoDisplay" disabled>
+                                <label for="editRollNoDisplay"><i class="fas fa-hashtag me-2"></i>Roll Number (Read Only)</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="edit-form-footer">
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="button" class="btn btn-lg rounded-pill px-4" data-bs-dismiss="modal" 
+                            style="background: rgba(0,0,0,0.1); backdrop-filter: blur(10px);">
+                        Cancel
+                    </button>
+                    <button type="submit" form="editForm" class="btn btn-lg rounded-pill px-4" 
+                            style="background: var(--edit-gradient); color: white;">
+                        <i class="fas fa-save me-2"></i>Update Student
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1409,6 +1621,123 @@
         new bootstrap.Modal(document.getElementById('deleteModal')).show();
     }
 
+    // Show Edit Modal
+    function showEditModal(rollNo, name, age, email, course, marks) {
+        // Populate form fields
+        document.getElementById('editRollNo').value = rollNo;
+        document.getElementById('editRollNoDisplay').value = rollNo;
+        document.getElementById('editName').value = name;
+        document.getElementById('editAge').value = age;
+        document.getElementById('editEmail').value = email;
+        document.getElementById('editCourse').value = course;
+        document.getElementById('editMarks').value = marks;
+        
+        // Update modal title
+        document.getElementById('editStudentInfo').innerHTML = 
+            `Editing details for <strong>${name}</strong> (Roll No: ${rollNo})`;
+        
+        // Show modal
+        const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+        editModal.show();
+        
+        // Focus on first input
+        setTimeout(() => {
+            document.getElementById('editName').focus();
+        }, 500);
+    }
+
+    // Toggle quick update form
+    function toggleQuickUpdate(rollNo, currentMarks) {
+        const formId = `quickUpdateForm-${rollNo}`;
+        const form = document.getElementById(formId);
+        const isVisible = form.style.display === 'block';
+        
+        // Close all other open forms
+        document.querySelectorAll('.inline-update-form').forEach(f => {
+            f.style.display = 'none';
+        });
+        
+        // Toggle this form
+        if (!isVisible) {
+            form.style.display = 'block';
+            // Set focus to input
+            const input = form.querySelector('input[name="marks"]');
+            input.value = currentMarks;
+            input.focus();
+            input.select();
+        } else {
+            form.style.display = 'none';
+        }
+    }
+
+    // Validate quick update form
+    function validateQuickUpdate(form) {
+        const marksInput = form.querySelector('input[name="marks"]');
+        const marks = parseInt(marksInput.value);
+        
+        if (isNaN(marks) || marks < 0 || marks > 100) {
+            alert('Marks must be between 0 and 100');
+            marksInput.focus();
+            return false;
+        }
+        
+        // Show loading
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalHtml = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        submitBtn.disabled = true;
+        
+        // Auto close form after submission
+        setTimeout(() => {
+            const formContainer = form.closest('.inline-update-form');
+            if (formContainer) {
+                formContainer.style.display = 'none';
+            }
+            submitBtn.innerHTML = originalHtml;
+            submitBtn.disabled = false;
+        }, 1000);
+        
+        return true;
+    }
+
+    // Validate edit form
+    function validateEditForm() {
+        const age = document.getElementById('editAge').value;
+        const marks = document.getElementById('editMarks').value;
+        const email = document.getElementById('editEmail').value;
+        
+        let isValid = true;
+        let errorMessage = '';
+        
+        if (age < 15 || age > 60 || isNaN(age)) {
+            errorMessage = 'Age must be between 15 and 60';
+            document.getElementById('editAge').focus();
+            isValid = false;
+        } else if (marks < 0 || marks > 100 || isNaN(marks)) {
+            errorMessage = 'Marks must be between 0 and 100';
+            document.getElementById('editMarks').focus();
+            isValid = false;
+        } else if (!email.includes('@') || !email.includes('.')) {
+            errorMessage = 'Please enter a valid email address';
+            document.getElementById('editEmail').focus();
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            alert(errorMessage);
+            return false;
+        }
+        
+        // Show loading
+        const submitBtn = document.querySelector('#editForm button[type="submit"]');
+        const originalHtml = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+        submitBtn.disabled = true;
+        
+        // The form will submit normally
+        return true;
+    }
+
     // Scroll to form
     function scrollToForm() {
         document.getElementById('addStudentSection').scrollIntoView({ 
@@ -1519,6 +1848,16 @@
             `;
             document.head.appendChild(style);
         }
+        
+        // Close inline forms when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.inline-update-form') && 
+                !e.target.closest('.action-btn-update')) {
+                document.querySelectorAll('.inline-update-form').forEach(f => {
+                    f.style.display = 'none';
+                });
+            }
+        });
     });
 
     // Keyboard shortcuts
@@ -1529,9 +1868,12 @@
             document.querySelector('input[type="search"], input[name="search"]')?.focus();
         }
         
-        // Esc to clear focus
+        // Esc to clear focus and close forms
         if (e.key === 'Escape') {
             document.activeElement.blur();
+            document.querySelectorAll('.inline-update-form').forEach(f => {
+                f.style.display = 'none';
+            });
         }
     });
 </script>
