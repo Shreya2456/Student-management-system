@@ -1,4 +1,3 @@
-
 package com.lpu.studentmanagement.controller;
 
 import com.lpu.studentmanagement.entity.Student;
@@ -78,7 +77,7 @@ public class StudentController {
         return "redirect:/";
     }
 
-    // Update student marks
+    // Update student marks (for inline form)
     @PostMapping("/update-marks")
     public String updateMarks(@RequestParam int rollNo, @RequestParam int marks, RedirectAttributes redirectAttributes) {
         if (marks < 0 || marks > 100) {
@@ -87,6 +86,74 @@ public class StudentController {
             redirectAttributes.addFlashAttribute("successMessage", "✅ Marks updated for Roll No: " + rollNo);
         } else {
             redirectAttributes.addFlashAttribute("errorMessage", "❌ Student with Roll No " + rollNo + " not found!");
+        }
+        return "redirect:/";
+    }
+
+    // UPDATE DETAILS - THIS WAS MISSING! (Using ModelAttribute)
+    @PostMapping("/update-details")
+    public String updateDetails(@ModelAttribute Student student, 
+                               RedirectAttributes redirectAttributes) {
+        // Validate input
+        if (student.getAge() < 15 || student.getAge() > 60) {
+            redirectAttributes.addFlashAttribute("errorMessage", "❌ Age must be between 15 and 60!");
+            return "redirect:/";
+        }
+        if (student.getMarks() < 0 || student.getMarks() > 100) {
+            redirectAttributes.addFlashAttribute("errorMessage", "❌ Marks must be between 0 and 100!");
+            return "redirect:/";
+        }
+        if (!student.getEmail().contains("@")) {
+            redirectAttributes.addFlashAttribute("errorMessage", "❌ Please enter a valid email address!");
+            return "redirect:/";
+        }
+
+        // Call the service method - You need to create this method in StudentService
+        boolean success = studentService.updateStudentDetails(student.getRollNo(), student);
+        
+        if (success) {
+            redirectAttributes.addFlashAttribute("successMessage", 
+                "✅ Student details updated successfully for Roll No: " + student.getRollNo());
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", 
+                "❌ Failed to update student. Student not found!");
+        }
+        return "redirect:/";
+    }
+
+    // ALTERNATIVE UPDATE DETAILS METHOD (Using individual parameters)
+    @PostMapping("/update-details-params")
+    public String updateDetailsParams(@RequestParam int rollNo,
+                                     @RequestParam String name,
+                                     @RequestParam int age,
+                                     @RequestParam String email,
+                                     @RequestParam String course,
+                                     @RequestParam int marks,
+                                     RedirectAttributes redirectAttributes) {
+        
+        // Validate input
+        if (age < 15 || age > 60) {
+            redirectAttributes.addFlashAttribute("errorMessage", "❌ Age must be between 15 and 60!");
+            return "redirect:/";
+        }
+        if (marks < 0 || marks > 100) {
+            redirectAttributes.addFlashAttribute("errorMessage", "❌ Marks must be between 0 and 100!");
+            return "redirect:/";
+        }
+        if (!email.contains("@")) {
+            redirectAttributes.addFlashAttribute("errorMessage", "❌ Please enter a valid email address!");
+            return "redirect:/";
+        }
+
+        // Call the service method
+        boolean success = studentService.updateStudentDetails(rollNo, name, age, email, course, marks);
+        
+        if (success) {
+            redirectAttributes.addFlashAttribute("successMessage", 
+                "✅ Student details updated successfully for Roll No: " + rollNo);
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", 
+                "❌ Failed to update student. Student not found!");
         }
         return "redirect:/";
     }
@@ -170,6 +237,7 @@ public class StudentController {
             return "redirect:/";
         }
     }
+
     // Add this method for debugging
     @GetMapping("/debug")
     @ResponseBody
@@ -216,6 +284,7 @@ public class StudentController {
             return "<h2>Error</h2><pre>" + e.getMessage() + "</pre>";
         }
     }
+
     // View Statistics
     @GetMapping("/statistics")
     public String viewStatistics(Model model) {
@@ -236,6 +305,3 @@ public class StudentController {
         return "statistics";
     }
 }
-
-
-
