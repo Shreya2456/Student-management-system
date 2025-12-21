@@ -1,575 +1,689 @@
-<!--<!DOCTYPE html>-->
-<!--<html lang="en" xmlns:th="http://www.thymeleaf.org">-->
-<!--<head>-->
-<!--    <meta charset="UTF-8">-->
-<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
-<!--    <title>Search Students - LPU</title>-->
-<!--    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">-->
-<!--    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">-->
-<!--</head>-->
-<!--<body class="bg-light">-->
-<!--<nav class="navbar navbar-expand-lg navbar-dark bg-dark">-->
-<!--    <div class="container">-->
-<!--        <a class="navbar-brand" href="/">-->
-<!--            <i class="fas fa-graduation-cap"></i> LPU Student Management System-->
-<!--        </a>-->
-<!--        <div class="navbar-nav">-->
-<!--            <a class="nav-link" href="/">Home</a>-->
-<!--            <a class="nav-link active" href="/search">Search</a>-->
-<!--            <a class="nav-link" href="/statistics">Statistics</a>-->
-<!--        </div>-->
-<!--    </div>-->
-<!--</nav>-->
-
-<!--<div class="container mt-4">-->
-<!--    &lt;!&ndash; Search Form &ndash;&gt;-->
-<!--    <div class="card mb-4">-->
-<!--        <div class="card-header bg-primary text-white">-->
-<!--            <h5 class="mb-0"><i class="fas fa-search"></i> Search Students</h5>-->
-<!--        </div>-->
-<!--        <div class="card-body">-->
-<!--            <form th:action="@{/search}" method="post">-->
-<!--                <div class="row g-3 align-items-end">-->
-<!--                    <div class="col-md-4">-->
-<!--                        <label class="form-label fw-bold">Search Type</label>-->
-<!--                        <select class="form-select" name="searchType" required>-->
-<!--                            <option value="rollNo">By Roll Number</option>-->
-<!--                            <option value="name">By Name</option>-->
-<!--                            <option value="course">By Course</option>-->
-<!--                        </select>-->
-<!--                    </div>-->
-<!--                    <div class="col-md-6">-->
-<!--                        <label class="form-label fw-bold">Search Keyword</label>-->
-<!--                        <input type="text" class="form-control" name="keyword"-->
-<!--                               placeholder="Enter search keyword..." required-->
-<!--                               th:value="${keyword}">-->
-<!--                    </div>-->
-<!--                    <div class="col-md-2">-->
-<!--                        <button type="submit" class="btn btn-success w-100">-->
-<!--                            <i class="fas fa-search"></i> Search-->
-<!--                        </button>-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--            </form>-->
-<!--        </div>-->
-<!--    </div>-->
-
-<!--    &lt;!&ndash; Search Results &ndash;&gt;-->
-<!--    <div th:if="${message}">-->
-<!--        <div th:if="${#strings.startsWith(message, '✅')}" class="alert alert-success">-->
-<!--            <i class="fas fa-check-circle"></i> <span th:text="${message}"></span>-->
-<!--        </div>-->
-<!--        <div th:if="${!#strings.startsWith(message, '✅')}" class="alert alert-danger">-->
-<!--            <i class="fas fa-exclamation-circle"></i> <span th:text="${message}"></span>-->
-<!--        </div>-->
-<!--    </div>-->
-
-<!--    <div th:if="${searchResults != null and !searchResults.empty}">-->
-<!--        <div class="card">-->
-<!--            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">-->
-<!--                <h5 class="mb-0"><i class="fas fa-list"></i> Search Results</h5>-->
-<!--                <span class="badge bg-light text-dark">-->
-<!--                        Found: <span th:text="${searchResults.size()}">0</span> student(s)-->
-<!--                    </span>-->
-<!--            </div>-->
-<!--            <div class="card-body">-->
-<!--                <div class="table-responsive">-->
-<!--                    <table class="table table-striped table-hover">-->
-<!--                        <thead class="table-dark">-->
-<!--                        <tr>-->
-<!--                            <th>Roll No</th>-->
-<!--                            <th>Name</th>-->
-<!--                            <th>Age</th>-->
-<!--                            <th>Email</th>-->
-<!--                            <th>Course</th>-->
-<!--                            <th>Marks</th>-->
-<!--                            <th>Grade</th>-->
-<!--                            <th>Status</th>-->
-<!--                            <th>Actions</th>-->
-<!--                        </tr>-->
-<!--                        </thead>-->
-<!--                        <tbody>-->
-<!--                        <tr th:each="student : ${searchResults}">-->
-<!--                            <td th:text="${student.rollNo}"></td>-->
-<!--                            <td th:text="${student.name}"></td>-->
-<!--                            <td th:text="${student.age}"></td>-->
-<!--                            <td th:text="${student.email}"></td>-->
-<!--                            <td th:text="${student.course}"></td>-->
-<!--                            <td th:text="${student.marks}"></td>-->
-<!--                            <td>-->
-<!--                                <span th:if="${student.marks >= 90}" class="badge bg-success" th:text="'A+'"></span>-->
-<!--                                <span th:if="${student.marks >= 80 and student.marks < 90}" class="badge bg-primary" th:text="'A'"></span>-->
-<!--                                <span th:if="${student.marks >= 70 and student.marks < 80}" class="badge bg-info" th:text="'B+'"></span>-->
-<!--                                <span th:if="${student.marks >= 60 and student.marks < 70}" class="badge bg-info" th:text="'B'"></span>-->
-<!--                                <span th:if="${student.marks >= 50 and student.marks < 60}" class="badge bg-warning text-dark" th:text="'C'"></span>-->
-<!--                                <span th:if="${student.marks >= 40 and student.marks < 50}" class="badge bg-warning text-dark" th:text="'D'"></span>-->
-<!--                                <span th:if="${student.marks < 40}" class="badge bg-danger" th:text="'F'"></span>-->
-<!--                            </td>-->
-<!--                            <td>-->
-<!--                                <span th:if="${student.marks >= 40}" class="badge bg-success">PASS</span>-->
-<!--                                <span th:if="${student.marks < 40}" class="badge bg-danger">FAIL</span>-->
-<!--                            </td>-->
-<!--                            <td>-->
-<!--                                <div class="btn-group btn-group-sm">-->
-<!--                                    <a th:href="@{/id-card/{rollNo}(rollNo=${student.rollNo})}"-->
-<!--                                       class="btn btn-info btn-sm me-1" target="_blank">-->
-<!--                                        <i class="fas fa-id-card"></i>-->
-<!--                                    </a>-->
-<!--                                    <a th:href="@{/}" class="btn btn-primary btn-sm">-->
-<!--                                        <i class="fas fa-home"></i>-->
-<!--                                    </a>-->
-<!--                                </div>-->
-<!--                            </td>-->
-<!--                        </tr>-->
-<!--                        </tbody>-->
-<!--                    </table>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--        </div>-->
-<!--    </div>-->
-<!--</div>-->
-
-<!--<footer class="bg-dark text-white text-center py-3 mt-5">-->
-<!--    <div class="container">-->
-<!--        <p class="mb-0">-->
-<!--            <i class="fas fa-graduation-cap"></i>-->
-<!--            Student Management System - Developed for LPU-->
-<!--        </p>-->
-<!--    </div>-->
-<!--</footer>-->
-
-<!--<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>-->
-<!--</body>-->
-<!--</html>-->
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Search Students - LPU</title>
+    <title>Search Students - LPU Student Management</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #3498db;
-            --secondary-color: #2c3e50;
-            --accent-color: #e74c3c;
-            --success-color: #27ae60;
-            --warning-color: #f39c12;
-            --bg-color: #f8f9fa;
-            --card-bg: #ffffff;
-            --text-color: #2c3e50;
-            --light-text-color: #6c757d;
-            --border-color: #e9ecef;
-            --shadow: 0 10px 30px rgba(0,0,0,0.1);
-            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-gradient: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --dark-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 25px 50px rgba(0, 0, 0, 0.2);
+            --transition-smooth: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         [data-theme="dark"] {
-            --primary-color: #4a9eff;
-            --secondary-color: #1a1a2e;
-            --accent-color: #ff6b6b;
-            --success-color: #2ecc71;
-            --warning-color: #f1c40f;
-            --bg-color: #121212;
-            --card-bg: #1e1e1e;
-            --text-color: #ffffff;
-            --light-text-color: #b0b0b0;
-            --border-color: #333333;
-            --shadow: 0 10px 30px rgba(0,0,0,0.3);
-            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --glass-bg: rgba(30, 30, 30, 0.3);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.3);
+            --shadow-xl: 0 25px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
             min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+            transition: var(--transition-smooth);
         }
 
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            color: #fff;
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: inherit;
+            overflow: hidden;
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(106, 17, 203, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(37, 117, 252, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(67, 233, 123, 0.1) 0%, transparent 50%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Enhanced Theme Toggle */
         .theme-toggle {
             position: fixed;
-            top: 20px;
-            right: 20px;
+            top: 25px;
+            right: 25px;
             z-index: 1000;
-            background: var(--card-bg);
-            border: 2px solid var(--border-color);
-            border-radius: 50px;
-            width: 50px;
-            height: 50px;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
             cursor: pointer;
-            box-shadow: var(--shadow);
-            transition: all 0.3s ease;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition-smooth);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--text-color);
+            color: white;
+            backdrop-filter: blur(10px);
+            animation: pulse 2s infinite;
         }
 
         .theme-toggle:hover {
-            transform: scale(1.1);
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: 0 0 30px rgba(106, 17, 203, 0.4);
         }
 
-        .navbar-modern {
-            background: var(--gradient) !important;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-            backdrop-filter: blur(10px);
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(106, 17, 203, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(106, 17, 203, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(106, 17, 203, 0);
+            }
         }
 
+        /* Enhanced Navigation */
+        .navbar-premium {
+            background: var(--primary-gradient) !important;
+            backdrop-filter: blur(20px);
+            padding: 1.2rem 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Enhanced Hero Section */
         .hero-section {
-            background: var(--gradient);
-            color: white !important;
-            padding: 60px 0;
+            background: var(--primary-gradient);
+            padding: 120px 0 80px;
+            position: relative;
+            overflow: hidden;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            animation: slideInDown 1s ease-out;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hero Stats */
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            animation: slideInUp 1s ease-out 0.5s both;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition-smooth);
+            animation: fadeIn 1s ease-out;
+        }
+
+        .stat-badge:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Enhanced Search Card */
+        .search-card-premium {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            margin-bottom: 30px;
+            animation: slideInUp 0.8s ease-out 0.2s both;
+        }
+
+        [data-theme="dark"] .search-card-premium {
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .search-card-premium:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-header-premium {
+            background: var(--primary-gradient);
+            padding: 35px;
             text-align: center;
             position: relative;
             overflow: hidden;
         }
 
-        .hero-section * {
-            color: white !important;
+        /* Enhanced Form Inputs */
+        .form-input-group {
+            position: relative;
+            margin-bottom: 25px;
+            animation: fadeInUp 0.6s ease-out;
         }
 
-        .hero-section::before {
+        .form-input-group label {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 14px;
+            color: #666;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+
+        [data-theme="dark"] .form-input-group label {
+            color: #aaa;
+        }
+
+        .form-input-group input,
+        .form-input-group select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: 0.3s;
+            color: #333;
+        }
+
+        [data-theme="dark"] .form-input-group input,
+        [data-theme="dark"] .form-input-group select {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #444;
+            color: #fff;
+        }
+
+        .form-input-group input:focus,
+        .form-input-group select:focus {
+            outline: none;
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Enhanced Button */
+        .btn-premium {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+            box-shadow: 0 10px 25px rgba(106, 17, 203, 0.3);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            height: 100%;
+            width: 100%;
+        }
+
+        .btn-premium::before {
             content: '';
             position: absolute;
             top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="rgba(255,255,255,0.1)"><polygon points="1000,100 1000,0 0,100"/></svg>');
-            background-size: cover;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: 0.5s;
         }
 
-        .search-card {
-            background: var(--card-bg);
+        .btn-premium:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(106, 17, 203, 0.4);
+        }
+
+        .btn-premium:hover::before {
+            left: 100%;
+        }
+
+        /* Enhanced Table */
+        .table-premium {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
             border-radius: 20px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
             overflow: hidden;
-            margin-bottom: 30px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideInUp 0.8s ease-out 0.4s both;
         }
 
-        .search-header {
-            background: var(--gradient);
-            color: white !important;
-            padding: 25px;
-            text-align: center;
+        [data-theme="dark"] .table-premium {
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .search-header * {
-            color: white !important;
+        .table-premium thead {
+            background: var(--primary-gradient);
         }
 
-        .search-body {
-            padding: 30px;
-        }
-
-        .form-control-modern {
-            background: var(--bg-color);
-            border: 2px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px 15px;
-            color: var(--text-color);
-            transition: all 0.3s ease;
-        }
-
-        .form-control-modern::placeholder {
-            color: var(--light-text-color);
-        }
-
-        .form-control-modern:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-            transform: translateY(-2px);
-            background: var(--card-bg);
-            color: var(--text-color);
-        }
-
-        .form-select {
-            background-color: var(--bg-color);
-            border: 2px solid var(--border-color);
-            color: var(--text-color);
-        }
-
-        .form-select:focus {
-            border-color: var(--primary-color);
-            background-color: var(--card-bg);
-            color: var(--text-color);
-        }
-
-        .btn-modern {
-            background: var(--gradient);
+        .table-premium th {
             border: none;
-            border-radius: 12px;
-            padding: 12px 30px;
-            color: white;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-
-        .btn-modern:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
-            color: white;
-        }
-
-        .table-modern {
-            background: var(--card-bg);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-        }
-
-        .table-modern thead {
-            background: var(--gradient);
-            color: white;
-        }
-
-        .table-modern th {
-            border: none;
-            padding: 15px;
+            padding: 20px 15px;
             font-weight: 600;
             color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
         }
 
-        .table-modern td {
-            border-color: var(--border-color);
-            padding: 15px;
-            vertical-align: middle;
-            color: var(--text-color);
+        .table-premium tbody tr {
+            transition: var(--transition-smooth);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
         }
 
-        .student-row:hover {
-            background: rgba(52, 152, 219, 0.1);
+        [data-theme="dark"] .table-premium tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .table-premium tbody tr:hover {
+            background: rgba(106, 17, 203, 0.05);
             transform: scale(1.01);
-            transition: all 0.3s ease;
         }
 
-        .badge-modern {
+        .table-premium td {
+            padding: 18px 15px;
+            vertical-align: middle;
+            color: inherit;
+        }
+
+        /* Enhanced Badges */
+        .badge-premium {
+            padding: 8px 16px;
             border-radius: 20px;
-            padding: 6px 12px;
-            font-size: 0.75em;
             font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            background: var(--primary-gradient);
             color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: var(--transition-smooth);
         }
 
-        .alert-modern {
-            border-radius: 15px;
+        .badge-premium:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Results Counter */
+        .results-counter {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 15px 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Alert Styles */
+        .alert-premium {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
             border: none;
-            box-shadow: var(--shadow);
-            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+            padding: 20px 25px;
             margin-bottom: 25px;
-            color: white !important;
+            border-left: 5px solid;
+            animation: slideInDown 0.5s ease-out;
         }
 
-        .alert-modern * {
-            color: white !important;
+        [data-theme="dark"] .alert-premium {
+            background: rgba(30, 30, 30, 0.95);
         }
 
-        .alert-success-modern {
-            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        .alert-success-premium {
+            border-left-color: #43e97b;
+            background: linear-gradient(135deg, rgba(67, 233, 123, 0.1) 0%, rgba(56, 249, 215, 0.1) 100%);
         }
 
-        .alert-danger-modern {
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        .alert-danger-premium {
+            border-left-color: #f5576c;
+            background: linear-gradient(135deg, rgba(245, 87, 108, 0.1) 0%, rgba(240, 147, 251, 0.1) 100%);
         }
 
-        .floating-action {
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            border: 2px dashed var(--glass-border);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .empty-icon {
+            font-size: 5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Floating Actions */
+        .floating-actions {
             position: fixed;
             bottom: 30px;
             right: 30px;
             z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
         }
 
-        .action-btn {
+        .float-btn {
             width: 60px;
             height: 60px;
             border-radius: 50%;
-            background: var(--gradient);
+            background: var(--primary-gradient);
             color: white;
             border: none;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-            transition: all 0.3s ease;
+            box-shadow: 0 15px 35px rgba(106, 17, 203, 0.4);
+            transition: var(--transition-smooth);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2em;
-            margin-bottom: 10px;
+            font-size: 1.4rem;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            animation: slideInRight 0.8s ease-out;
         }
 
-        .action-btn:hover {
-            transform: scale(1.1) rotate(10deg);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
 
-        .pulse {
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(52, 152, 219, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
-        }
-
-        .results-count {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 10px 20px;
-            box-shadow: var(--shadow);
-            display: inline-block;
-            margin-bottom: 20px;
-            border-left: 4px solid var(--success-color);
-            color: var(--text-color);
-        }
-
-        /* Dark mode badge colors */
-        [data-theme="dark"] .bg-light {
-            background-color: var(--card-bg) !important;
-            color: var(--text-color) !important;
-        }
-
-        [data-theme="dark"] .text-dark {
-            color: var(--text-color) !important;
-        }
-
-        [data-theme="dark"] .text-muted {
-            color: var(--light-text-color) !important;
-        }
-
-        /* Button colors */
-        .btn-info {
-            background: linear-gradient(135deg, #17a2b8, #138496);
-            border: none;
-            color: white;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            border: none;
-            color: white;
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, #27ae60, #219653);
-            border: none;
-            color: white;
-        }
-
-        .btn-warning {
-            background: linear-gradient(135deg, #f39c12, #e67e22);
-            border: none;
-            color: white;
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
-            border: none;
-            color: white;
-        }
-
-        /* Badge colors */
-        .bg-success {
-            background: linear-gradient(135deg, #27ae60, #2ecc71) !important;
-        }
-
-        .bg-primary {
-            background: linear-gradient(135deg, #3498db, #2980b9) !important;
-        }
-
-        .bg-info {
-            background: linear-gradient(135deg, #17a2b8, #138496) !important;
-        }
-
-        .bg-warning {
-            background: linear-gradient(135deg, #f39c12, #e67e22) !important;
-        }
-
-        .bg-danger {
-            background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
-        }
-
-        .text-dark {
-            color: var(--text-color) !important;
+        .float-btn:hover {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 20px 40px rgba(106, 17, 203, 0.6);
         }
 
         /* Footer */
-        footer {
-            background: var(--secondary-color) !important;
-            color: white !important;
-            padding: 25px 0;
-            margin-top: 50px;
+        .footer-premium {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 60px 0 30px;
+            margin-top: 100px;
+            position: relative;
+            clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%);
+            animation: fadeIn 1s ease-out;
         }
 
-        footer * {
-            color: white !important;
+        [data-theme="dark"] .footer-premium {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
         }
 
+        /* Responsive Design */
         @media (max-width: 768px) {
-            .hero-section {
-                padding: 40px 0;
+            .hero-title {
+                font-size: 2.5rem;
             }
-
-            .search-body {
-                padding: 20px;
-            }
-
-            .floating-action {
+            
+            .floating-actions {
                 bottom: 20px;
                 right: 20px;
             }
-
-            .action-btn {
+            
+            .float-btn {
                 width: 50px;
                 height: 50px;
-                font-size: 1em;
+                font-size: 1.2rem;
+            }
+            
+            .table-premium th,
+            .table-premium td {
+                padding: 12px 8px;
+                font-size: 0.85rem;
+            }
+            
+            .hero-stats {
+                gap: 10px;
+            }
+            
+            .stat-badge {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .form-input-group input,
+            .form-input-group select {
+                padding: 12px 15px;
+                font-size: 0.95rem;
+            }
+            
+            .btn-premium {
+                padding: 12px 20px;
+                font-size: 0.95rem;
             }
         }
 
-        /* Custom scrollbar */
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 10px;
         }
 
         ::-webkit-scrollbar-track {
-            background: var(--bg-color);
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
         }
 
         ::-webkit-scrollbar-thumb {
-            background: var(--gradient);
-            border-radius: 5px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
         }
 
         ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary-color);
+            background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+        }
+
+        /* Animation Classes */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Form validation errors */
+        .error-message {
+            color: #f5576c;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
     </style>
 </head>
 <body>
+<!-- Animated Background -->
+<div class="animated-bg"></div>
+
 <!-- Theme Toggle -->
-<div class="theme-toggle" id="themeToggle">
+<button class="theme-toggle" id="themeToggle">
     <i class="fas fa-moon" id="themeIcon"></i>
-</div>
+</button>
 
 <!-- Navigation -->
-<nav class="navbar navbar-expand-lg navbar-dark navbar-modern">
+<nav class="navbar navbar-expand-lg navbar-dark navbar-premium">
     <div class="container">
         <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
-            <i class="fas fa-graduation-cap me-2"></i>
-            LPU Student Management
+            <div class="me-3" style="width: 50px; height: 50px; background: var(--primary-gradient); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-graduation-cap text-white"></i>
+            </div>
+            <div>
+                <div class="fs-4">LPU Student Management</div>
+                <div class="fs-6 opacity-75">Advanced Search Portal</div>
+            </div>
         </a>
         <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="/">
-                <i class="fas fa-home me-1"></i>Dashboard
+            <a class="nav-link d-flex align-items-center mx-3" href="/">
+                <i class="fas fa-home me-2"></i>
+                <span>Dashboard</span>
             </a>
-            <a class="nav-link active" href="/search">
-                <i class="fas fa-search me-1"></i>Search
+            <a class="nav-link active d-flex align-items-center mx-3" href="/search">
+                <i class="fas fa-search me-2"></i>
+                <span>Search</span>
             </a>
-            <a class="nav-link" href="/statistics">
-                <i class="fas fa-chart-bar me-1"></i>Analytics
+            <a class="nav-link d-flex align-items-center mx-3" href="/statistics">
+                <i class="fas fa-chart-bar me-2"></i>
+                <span>Analytics</span>
             </a>
         </div>
     </div>
@@ -579,22 +693,33 @@
 <section class="hero-section">
     <div class="container">
         <div class="row">
-            <div class="col-lg-8 mx-auto">
-                <h1 class="display-4 fw-bold mb-4">Find Students</h1>
-                <p class="lead mb-4">Quickly locate student records with our advanced search system</p>
-                <div class="d-flex gap-3 justify-content-center flex-wrap">
-                    <span class="badge bg-light text-dark fs-6 p-3">
-                        <i class="fas fa-search me-2"></i>
-                        Multiple Search Options
-                    </span>
-                    <span class="badge bg-light text-dark fs-6 p-3">
-                        <i class="fas fa-bolt me-2"></i>
-                        Instant Results
-                    </span>
-                    <span class="badge bg-light text-dark fs-6 p-3">
-                        <i class="fas fa-filter me-2"></i>
-                        Smart Filtering
-                    </span>
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="hero-title mb-4">Find Students</h1>
+                <p class="lead mb-4 fs-4 text-white opacity-75">
+                    Quickly locate student records with our advanced search system
+                </p>
+                <div class="hero-stats">
+                    <div class="stat-badge">
+                        <i class="fas fa-search fa-2x"></i>
+                        <div>
+                            <div class="fs-3 fw-bold">Advanced</div>
+                            <div class="fs-6">Search Filters</div>
+                        </div>
+                    </div>
+                    <div class="stat-badge" style="animation-delay: 0.2s;">
+                        <i class="fas fa-bolt fa-2x"></i>
+                        <div>
+                            <div class="fs-3 fw-bold">Instant</div>
+                            <div class="fs-6">Results</div>
+                        </div>
+                    </div>
+                    <div class="stat-badge" style="animation-delay: 0.4s;">
+                        <i class="fas fa-filter fa-2x"></i>
+                        <div>
+                            <div class="fs-3 fw-bold">Smart</div>
+                            <div class="fs-6">Filtering</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -604,29 +729,30 @@
 <!-- Main Content -->
 <div class="container py-5">
     <!-- Search Form -->
-    <div class="search-card">
-        <div class="search-header">
-            <h3 class="mb-0"><i class="fas fa-search me-2"></i>Advanced Student Search</h3>
+    <div class="search-card-premium">
+        <div class="search-header-premium">
+            <h3 class="mb-3 fs-2 text-white"><i class="fas fa-search me-2"></i>Advanced Student Search</h3>
+            <p class="mb-0 text-white opacity-75">Search students by roll number, name, or course</p>
         </div>
-        <div class="search-body">
-            <form th:action="@{/search}" method="post">
-                <div class="row g-4 align-items-end">
+        <div class="p-4">
+            <form id="searchForm" th:action="@{/search}" method="post">
+                <div class="row g-3 align-items-end">
                     <div class="col-md-4">
-                        <label class="form-label fw-bold" style="color: var(--text-color)">Search Type</label>
-                        <select class="form-select form-control-modern" name="searchType" required>
-                            <option value="rollNo">By Roll Number</option>
-                            <option value="name">By Name</option>
-                            <option value="course">By Course</option>
+                        <label class="form-label fw-bold mb-2">Search Type</label>
+                        <select class="form-select" name="searchType" id="searchType" required>
+                            <option value="rollNo" th:selected="${searchType == 'rollNo'}">By Roll Number</option>
+                            <option value="name" th:selected="${searchType == 'name'}">By Name</option>
+                            <option value="course" th:selected="${searchType == 'course'}">By Course</option>
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold" style="color: var(--text-color)">Search Keyword</label>
-                        <input type="text" class="form-control form-control-modern" name="keyword"
+                        <label class="form-label fw-bold mb-2">Search Keyword</label>
+                        <input type="text" class="form-control" name="keyword" id="keyword"
                                placeholder="Enter search keyword..." required
                                th:value="${keyword}">
                     </div>
                     <div class="col-md-2">
-                        <button type="submit" class="btn btn-modern w-100">
+                        <button type="submit" class="btn-premium" id="searchBtn">
                             <i class="fas fa-search me-2"></i> Search
                         </button>
                     </div>
@@ -637,118 +763,211 @@
 
     <!-- Messages -->
     <div th:if="${message}">
-        <div th:if="${#strings.startsWith(message, '✅')}" class="alert alert-success-modern alert-modern">
-            <i class="fas fa-check-circle me-2"></i> <span th:text="${message}"></span>
+        <div th:if="${#strings.startsWith(message, '✅')}" class="alert-premium alert-success-premium">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle me-3 fa-lg"></i>
+                <div>
+                    <strong>Success!</strong>
+                    <div th:text="${message}"></div>
+                </div>
+            </div>
         </div>
-        <div th:if="${!#strings.startsWith(message, '✅')}" class="alert alert-danger-modern alert-modern">
-            <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${message}"></span>
+        <div th:if="${!#strings.startsWith(message, '✅')}" class="alert-premium alert-danger-premium">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-circle me-3 fa-lg"></i>
+                <div>
+                    <strong>Notice</strong>
+                    <div th:text="${message}"></div>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Search Results -->
-    <div th:if="${searchResults != null and !searchResults.empty}">
-        <div class="results-count">
-            <i class="fas fa-list me-2"></i>
-            Found: <span th:text="${searchResults.size()}">0</span> student(s)
+    <div th:if="${searchResults != null}">
+        <div class="results-counter mb-4">
+            <i class="fas fa-list fa-lg"></i>
+            <div>
+                <div class="fw-bold">Search Results</div>
+                <div class="opacity-75">Found <span th:text="${searchResults.size()}">0</span> student(s)</div>
+            </div>
         </div>
 
-        <div class="table-modern">
-            <table class="table table-hover mb-0">
-                <thead>
-                <tr>
-                    <th>Roll No</th>
-                    <th>Name</th>
-                    <th>Age</th>
-                    <th>Email</th>
-                    <th>Course</th>
-                    <th>Marks</th>
-                    <th>Grade</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="student : ${searchResults}" class="student-row">
-                    <td th:text="${student.rollNo}"></td>
-                    <td th:text="${student.name}"></td>
-                    <td th:text="${student.age}"></td>
-                    <td th:text="${student.email}"></td>
-                    <td th:text="${student.course}"></td>
-                    <td th:text="${student.marks}"></td>
-                    <td>
-                        <span th:if="${student.marks >= 90}" class="badge badge-modern bg-success">A+</span>
-                        <span th:if="${student.marks >= 80 and student.marks < 90}" class="badge badge-modern bg-primary">A</span>
-                        <span th:if="${student.marks >= 70 and student.marks < 80}" class="badge badge-modern bg-info">B+</span>
-                        <span th:if="${student.marks >= 60 and student.marks < 70}" class="badge badge-modern bg-info">B</span>
-                        <span th:if="${student.marks >= 50 and student.marks < 60}" class="badge badge-modern bg-warning text-dark">C</span>
-                        <span th:if="${student.marks >= 40 and student.marks < 50}" class="badge badge-modern bg-warning text-dark">D</span>
-                        <span th:if="${student.marks < 40}" class="badge badge-modern bg-danger">F</span>
-                    </td>
-                    <td>
-                        <span th:if="${student.marks >= 40}" class="badge badge-modern bg-success">PASS</span>
-                        <span th:if="${student.marks < 40}" class="badge badge-modern bg-danger">FAIL</span>
-                    </td>
-                    <td>
-                        <div class="btn-group btn-group-sm">
-                            <a th:href="@{/id-card/{rollNo}(rollNo=${student.rollNo})}"
-                               class="btn btn-info btn-sm me-1" target="_blank" title="View ID Card">
-                                <i class="fas fa-id-card"></i>
-                            </a>
-                            <a th:href="@{/}" class="btn btn-primary btn-sm" title="Go to Dashboard">
-                                <i class="fas fa-home"></i>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+        <div th:if="${!searchResults.empty}">
+            <div class="table-premium">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th><i class="fas fa-hashtag me-2"></i>Roll No</th>
+                            <th><i class="fas fa-user me-2"></i>Name</th>
+                            <th><i class="fas fa-calendar me-2"></i>Age</th>
+                            <th><i class="fas fa-envelope me-2"></i>Email</th>
+                            <th><i class="fas fa-book me-2"></i>Course</th>
+                            <th><i class="fas fa-percentage me-2"></i>Marks</th>
+                            <th><i class="fas fa-graduation-cap me-2"></i>Grade</th>
+                            <th><i class="fas fa-flag me-2"></i>Status</th>
+                            <th><i class="fas fa-cogs me-2"></i>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="student : ${searchResults}">
+                            <td th:text="${student.rollNo}"></td>
+                            <td th:text="${student.name}"></td>
+                            <td th:text="${student.age}"></td>
+                            <td th:text="${student.email}"></td>
+                            <td th:text="${student.course}"></td>
+                            <td th:text="${student.marks}"></td>
+                            <td>
+                                <span th:if="${student.marks >= 90}" class="badge-premium" style="background: var(--success-gradient);">A+</span>
+                                <span th:if="${student.marks >= 80 and student.marks < 90}" class="badge-premium" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">A</span>
+                                <span th:if="${student.marks >= 70 and student.marks < 80}" class="badge-premium" style="background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);">B+</span>
+                                <span th:if="${student.marks >= 60 and student.marks < 70}" class="badge-premium" style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);">B</span>
+                                <span th:if="${student.marks >= 50 and student.marks < 60}" class="badge-premium" style="background: var(--warning-gradient);">C</span>
+                                <span th:if="${student.marks >= 40 and student.marks < 50}" class="badge-premium" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">D</span>
+                                <span th:if="${student.marks < 40}" class="badge-premium" style="background: var(--secondary-gradient);">F</span>
+                            </td>
+                            <td>
+                                <span th:if="${student.marks >= 40}" class="badge-premium" style="background: var(--success-gradient);">PASS</span>
+                                <span th:if="${student.marks < 40}" class="badge-premium" style="background: var(--secondary-gradient);">FAIL</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a th:href="@{/id-card/{rollNo}(rollNo=${student.rollNo})}"
+                                       class="float-btn" target="_blank" title="View ID Card"
+                                       style="width: 40px; height: 40px; font-size: 1rem;">
+                                        <i class="fas fa-id-card"></i>
+                                    </a>
+                                    <a th:href="@{/}" class="float-btn" title="Go to Dashboard"
+                                       style="width: 40px; height: 40px; font-size: 1rem;">
+                                        <i class="fas fa-home"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty Results -->
+        <div th:if="${searchResults.empty}" class="empty-state">
+            <i class="fas fa-search empty-icon mb-4"></i>
+            <h4 class="mb-3" style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                No Students Found
+            </h4>
+            <p class="mb-4 opacity-75">
+                Try adjusting your search criteria or browse all students on the dashboard.
+            </p>
+            <a href="/" class="btn-premium">
+                <i class="fas fa-home me-2"></i>Go to Dashboard
+            </a>
         </div>
     </div>
 
-    <!-- Empty State -->
-    <div th:if="${searchResults != null and searchResults.empty}" class="text-center py-5">
-        <i class="fas fa-search fa-5x mb-3" style="color: var(--light-text-color)"></i>
-        <h4 class="mb-3" style="color: var(--text-color)">No Students Found</h4>
-        <p class="mb-4" style="color: var(--light-text-color)">
-            Try adjusting your search criteria or browse all students on the dashboard.
-        </p>
-        <a href="/" class="btn btn-modern mt-3">
-            <i class="fas fa-home me-2"></i>Go to Dashboard
-        </a>
+    <!-- Search Tips -->
+    <div th:if="${searchResults != null}" class="search-card-premium mt-4">
+        <div class="search-header-premium">
+            <h4 class="mb-0 text-white"><i class="fas fa-lightbulb me-2"></i>Search Tips</h4>
+        </div>
+        <div class="p-4">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3" style="width: 40px; height: 40px; background: var(--primary-gradient); 
+                             border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-search text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Partial Matches</h6>
+                            <p class="text-muted mb-0">Search works with partial names or courses</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3" style="width: 40px; height: 40px; background: var(--success-gradient); 
+                             border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-filter text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Case Insensitive</h6>
+                            <p class="text-muted mb-0">Search is not case sensitive</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3" style="width: 40px; height: 40px; background: var(--secondary-gradient); 
+                             border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-bolt text-white"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1">Instant Results</h6>
+                            <p class="text-muted mb-0">Get results instantly as you type</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <!-- Floating Action Buttons -->
-<div class="floating-action">
-    <button class="action-btn pulse" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Scroll to Top">
+<div class="floating-actions">
+    <button class="float-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Scroll to Top">
         <i class="fas fa-arrow-up"></i>
     </button>
-    <button class="action-btn" onclick="window.print()" title="Print Page">
+    <button class="float-btn" onclick="window.print()" title="Print Page">
         <i class="fas fa-print"></i>
     </button>
-    <a href="/" class="action-btn" title="Dashboard">
+    <a href="/" class="float-btn" title="Dashboard">
         <i class="fas fa-home"></i>
     </a>
 </div>
 
 <!-- Footer -->
-<footer>
+<footer class="footer-premium">
     <div class="container">
-        <p class="mb-0">
-            <i class="fas fa-graduation-cap"></i>
-            Student Management System - Developed By Ram kumar
-        </p>
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start mb-4 mb-md-0">
+                <div class="d-flex align-items-center">
+                    <div class="me-3" style="width: 50px; height: 50px; background: var(--primary-gradient); 
+                             border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-graduation-cap text-white"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-1">LPU Student Management</h5>
+                        <p class="mb-0 opacity-75">Search Portal - Developed by Ram kumar</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <div class="d-flex justify-content-center justify-content-md-end gap-4">
+                    <a href="#" class="text-white opacity-75" style="font-size: 1.2rem;">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="#" class="text-white opacity-75" style="font-size: 1.2rem;">
+                        <i class="fab fa-linkedin"></i>
+                    </a>
+                    <a href="#" class="text-white opacity-75" style="font-size: 1.2rem;">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Theme Toggle Functionality
+    // Enhanced Theme Toggle
     const themeToggle = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
     const body = document.body;
 
-    // Check for saved theme or prefer-color-scheme
+    // Check saved theme
     const savedTheme = localStorage.getItem('theme') || 'light';
     if (savedTheme === 'dark') {
         body.setAttribute('data-theme', 'dark');
@@ -768,77 +987,166 @@
             themeIcon.style.color = '#FFD700';
             localStorage.setItem('theme', 'dark');
         }
-
-        // Update all text colors
-        updateThemeColors();
     });
 
-    // Function to update all text colors
-    function updateThemeColors() {
-        const isDark = body.getAttribute('data-theme') === 'dark';
+    // Form validation and submission
+    document.getElementById('searchForm').addEventListener('submit', function(e) {
+        const keyword = document.getElementById('keyword').value.trim();
+        const searchType = document.getElementById('searchType').value;
+        const searchBtn = document.getElementById('searchBtn');
+        
+        if (!keyword) {
+            e.preventDefault();
+            showError('Please enter a search keyword');
+            return false;
+        }
+        
+        // Show loading state
+        const originalHTML = searchBtn.innerHTML;
+        searchBtn.innerHTML = '<span class="spinner"></span> Searching...';
+        searchBtn.disabled = true;
+        
+        // Store the original HTML to restore after 2 seconds if no response
+        setTimeout(() => {
+            searchBtn.innerHTML = originalHTML;
+            searchBtn.disabled = false;
+        }, 2000);
+        
+        return true;
+    });
 
-        // Update all text elements
-        document.querySelectorAll('h1, h2, h3, h4, h5, h6, p, span, div, td, th, label, input, select, textarea')
-            .forEach(el => {
-                if (!el.classList.contains('alert-modern') &&
-                    !el.closest('.hero-section') &&
-                    !el.closest('.search-header') &&
-                    !el.closest('.table-modern thead') &&
-                    !el.closest('footer') &&
-                    !el.classList.contains('badge-modern') &&
-                    !el.classList.contains('btn')) {
-                    el.style.color = isDark ? '#ffffff' : '#2c3e50';
-                }
-            });
-
-        // Update badge text colors
-        document.querySelectorAll('.badge.bg-light').forEach(badge => {
-            badge.style.color = isDark ? '#ffffff' : '#2c3e50';
-        });
+    function showError(message) {
+        // Remove existing error
+        const existingError = document.querySelector('.search-error');
+        if (existingError) existingError.remove();
+        
+        // Create error element
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'alert-premium alert-danger-premium search-error';
+        errorDiv.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-circle fa-lg me-3"></i>
+                <div>${message}</div>
+            </div>
+        `;
+        
+        // Insert before search card
+        const searchCard = document.querySelector('.search-card-premium');
+        searchCard.parentNode.insertBefore(errorDiv, searchCard);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (errorDiv.parentNode) {
+                errorDiv.remove();
+            }
+        }, 5000);
     }
 
-    // Smooth scrolling for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth'
-                });
-            }
+    // Clear search
+    function clearSearch() {
+        document.getElementById('keyword').value = '';
+        document.getElementById('searchType').selectedIndex = 0;
+    }
+
+    // Add ripple effect to buttons
+    document.querySelectorAll('.btn-premium, .float-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (this.disabled) return;
+            
+            const ripple = document.createElement('span');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.cssText = `
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                width: ${size}px;
+                height: ${size}px;
+                top: ${y}px;
+                left: ${x}px;
+                pointer-events: none;
+            `;
+            
+            this.style.position = 'relative';
+            this.style.overflow = 'hidden';
+            this.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
         });
     });
 
-    // Add animation to search card
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchCard = document.querySelector('.search-card');
-        if (searchCard) {
-            searchCard.style.opacity = '0';
-            searchCard.style.transform = 'translateY(20px)';
-            searchCard.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    // Add CSS for ripple animation
+    if (!document.querySelector('#ripple-style')) {
+        const style = document.createElement('style');
+        style.id = 'ripple-style';
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
 
-            setTimeout(() => {
-                searchCard.style.opacity = '1';
-                searchCard.style.transform = 'translateY(0)';
-            }, 100);
-        }
-
-        // Initialize theme colors
-        updateThemeColors();
-    });
-
-    // Auto-dismiss alerts after 5 seconds
+    // Auto-dismiss alerts
     setTimeout(() => {
-        document.querySelectorAll('.alert-modern').forEach(alert => {
+        document.querySelectorAll('.alert-premium').forEach(alert => {
             setTimeout(() => {
                 alert.style.opacity = '0';
-                alert.style.transform = 'translateY(-10px)';
+                alert.style.transform = 'translateY(-20px)';
                 alert.style.transition = 'opacity 0.5s, transform 0.5s';
                 setTimeout(() => alert.remove(), 500);
             }, 5000);
         });
-    }, 100);
+    }, 1000);
+
+    // Focus search input if it has a value
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('keyword');
+        if (searchInput && searchInput.value) {
+            searchInput.focus();
+            searchInput.select();
+        }
+        
+        // Add scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        document.querySelectorAll('.search-card-premium, .table-premium, .empty-state').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl + K to focus search input
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            document.getElementById('keyword').focus();
+        }
+        
+        // Escape to clear search
+        if (e.key === 'Escape') {
+            document.activeElement.blur();
+        }
+    });
 </script>
 </body>
 </html>
