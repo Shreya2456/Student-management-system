@@ -8,7 +8,7 @@ public class StudentManagementWebApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(StudentManagementWebApplication.class, args);
-        System.out.println("🎓 LPU Student Management System Started!");
+        System.out.println("🎓 LPU Student Management System has Started!");
         System.out.println("🌐 Open: http://localhost:8080");
     }
 }
